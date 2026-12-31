@@ -58,6 +58,7 @@ mod todo;
 mod todo_input;
 mod tray;
 mod shortcuts;
+mod updater;
 mod util;
 mod volume;
 
@@ -321,6 +322,25 @@ static mut APP: *mut App = std::ptr::null_mut();
 /// v0.7.0：单实例互斥体句柄（设备丢失受控自我重启时，spawn 子进程前必须先释放它；
 /// 用原子 isize 保存，0 = 未持有）。
 static SINGLE_INSTANCE_MUTEX: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
+/// v0.27.0：主岛窗口句柄（更新器通过它请求正常 WM_CLOSE 退出后替换 exe）。
+static MAIN_HWND: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
+
+/// v0.27.0：更新助手在后台请求当前实例正常退出（走既有 WM_CLOSE 保存/清理路径）。
+pub(crate) fn request_update_exit() -> bool {
+    let raw = MAIN_HWND.load(Ordering::Relaxed);
+    if raw == 0 {
+        return false;
+    }
+    unsafe {
+        PostMessageW(
+            Some(HWND(raw as *mut c_void)),
+            windows::Win32::UI::WindowsAndMessaging::WM_CLOSE,
+            WPARAM(0),
+            LPARAM(0),
+        )
+        .is_ok()
+    }
+}
 
 fn store_single_instance_mutex(h: HANDLE) {
     SINGLE_INSTANCE_MUTEX.store(h.0 as isize, std::sync::atomic::Ordering::SeqCst);
@@ -943,8 +963,8 @@ fn demo_notices(enabled: bool) -> Vec<notifications::Notice> {
         notifications::Notice {
             app: "微信".to_string(),
             aumid: "WeChat.exe".to_string(),
-            title: "小肥鱼".to_string(),
-            body: "晚上 7 点一起吃饭吗？我在楼下等你".to_string(),
+            title: "设计小组".to_string(),
+            body: "新版界面已提测，方便时帮忙看下效果。".to_string(),
             notify_id: 9001,
             channel_row_key: None,
             launch_url: None,
@@ -953,8 +973,8 @@ fn demo_notices(enabled: bool) -> Vec<notifications::Notice> {
         notifications::Notice {
             app: "钉钉".to_string(),
             aumid: "DingTalk.exe".to_string(),
-            title: "MLand 项目群".to_string(),
-            body: "v0.5 待办/消息列表已提测，请查收验收单".to_string(),
+            title: "MLand 开发群".to_string(),
+            body: "v0.27.0 更新已提测，请查收发布说明".to_string(),
             notify_id: 9002,
             channel_row_key: None,
             launch_url: None,
@@ -974,7 +994,7 @@ fn demo_notices(enabled: bool) -> Vec<notifications::Notice> {
             app: "邮件".to_string(),
             aumid: "microsoft.windowscommunicationsapps_8wekyb3d8bbwe!App".to_string(),
             title: "构建完成".to_string(),
-            body: "MLand v0.5.9 候选构建已产出，请复核自适应界面".to_string(),
+            body: "MLand v0.27.0 候选构建已产出，请复核更新面板".to_string(),
             notify_id: 9004,
             channel_row_key: None,
             launch_url: None,
@@ -984,7 +1004,7 @@ fn demo_notices(enabled: bool) -> Vec<notifications::Notice> {
             app: "微信".to_string(),
             aumid: "WeChat.exe".to_string(),
             title: "文件传输助手".to_string(),
-            body: "验收截图.zip（12.4 MB）已接收".to_string(),
+            body: "发布截图.zip（12.4 MB）已接收".to_string(),
             notify_id: 9005,
             channel_row_key: None,
             launch_url: None,
@@ -14584,6 +14604,10 @@ fn detect_system_light(override_value: Option<bool>, source: &str) -> bool {
 }
 
 fn run() -> i32 {
+    // v0.27.0：更新助手模式必须在 DPI / 单实例 / 日志初始化之前处理（它只做文件替换并拉起新进程）。
+    if let Some(code) = updater::try_apply_update_mode() {
+        return code;
+    }
     unsafe {
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     }
@@ -14616,6 +14640,11 @@ fn run() -> i32 {
         return if reg.is_ok() && saved.is_ok() { 0 } else { 1 };
     }
     util::init_log(&exe_dir);
+    // v0.27.0：清理上次更新遗留 `.old`/helper；CLI 更新模式不创建窗口/不参与单实例。
+    updater::cleanup_stale_files();
+    if let Some(code) = updater::cli_update_mode() {
+        return code;
+    }
     // task-50：关闭 Windows 能效节流（EcoQoS / power throttling）。
     // 岛窗口是 WS_EX_NOACTIVATE 的后台窗口，系统可能把它当成「用户没在看」的进程降频；
     // 被降频时 waitable timer 唤醒会延后数 ms，动画帧间隔出现 20~29ms 尖峰。
@@ -14639,6 +14668,8 @@ fn run() -> i32 {
         "app version={} source=CARGO_PKG_VERSION",
         text::APP_VERSION
     );
+    // v0.27.0：后台静默检查一次更新（只更新设置窗状态，不自动下载/安装）。
+    updater::start_background_auto_check();
 
     // v0.8.2 验收钩子：--test-export-logs <dir>（**debug only**）——跳过文件夹选择框直接导出并退出。
     // 放在单实例检测/建窗之前：不弹设置窗、不创建 mutex、不干扰用户实例；只写日志文件。
@@ -15355,6 +15386,7 @@ fn run() -> i32 {
             return 0;
         }
     };
+    MAIN_HWND.store(hwnd.0 as isize, Ordering::Relaxed);
 
     // v0.16.0：接受拖入文件（WM_DROPFILES → 剪贴板页的「拖入」暂存）。
     unsafe { DragAcceptFiles(hwnd, true) };

@@ -1,0 +1,41 @@
+name: Bug 报告
+description: 提交可复现的缺陷或崩溃
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请勿在 Issue 中粘贴真实通知/聊天内容、账号或未脱敏截图。
+  - type: input
+    id: version
+    attributes:
+      label: MLand 版本
+      placeholder: "例如 0.27.0（设置 → 系统 → 版本）"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows 版本 / 缩放
+      placeholder: "例如 Windows 11 24H2，150%"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: "1. ...\n2. ...\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期与实际行为
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志（已脱敏）
+      description: "设置 → 系统 → 导出日志；请检查后只粘贴相关片段。"
+      render: text

@@ -834,6 +834,33 @@ const SYSTEM_ROWS: &[RowDef] = &[
         options: RowOptions::Set(&i18n::ACTION_IMPORT_SETTINGS),
         info: None,
     },
+    // v0.27.0：应用内在线更新（状态 Info + 动作按钮；按钮点击后后台检查/下载并弹确认框）。
+    RowDef {
+        label: i18n::K_ROW_UPDATE_STATUS,
+        desc: i18n::K_DESC_UPDATE_STATUS,
+        kind: RowKind::Info,
+        param: None,
+        min: 0,
+        max: 0,
+        step: 0,
+        unit: "",
+        format: RowFormat::Auto,
+        options: RowOptions::None,
+        info: Some(updater_status_text),
+    },
+    RowDef {
+        label: i18n::K_ROW_UPDATE_NOW,
+        desc: i18n::K_DESC_UPDATE_NOW,
+        kind: RowKind::Action,
+        param: None,
+        min: 0,
+        max: 0,
+        step: 0,
+        unit: "",
+        format: RowFormat::Auto,
+        options: RowOptions::Set(&i18n::ACTION_UPDATE_NOW),
+        info: None,
+    },
 ];
 
 /// 系统分组：通用(0=语言) / 启动(1=开机自启) / 关于(2=版本/日志/导出日志/导出设置/导入设置)。
@@ -903,6 +930,10 @@ pub const PROJECT_NAME: &str = "MLand";
 
 fn version_text(_lang: Lang) -> &'static str {
     APP_VERSION
+}
+
+fn updater_status_text(lang: Lang) -> &'static str {
+    crate::updater::status_text(lang)
 }
 
 /// 日志文件路径：`<exe 所在目录>\mland.log`（与 util::init_log 一致）。
@@ -1160,6 +1191,7 @@ fn on_row_changed(section_id: &str, row_index: usize, new_value: i32) {
             "export-settings" => crate::settings_io::run_export_ui(crate::settings_ui::window_handle()),
             "import-settings" => crate::settings_io::run_import_ui(crate::settings_ui::window_handle()),
             "push-test" => crate::push::send_test_push(),
+            "update-now" => crate::updater::manual_update_action(),
             other => crate::logline!("settings action unknown key={:?} (ignored)", other),
         }
         return;
@@ -1831,11 +1863,11 @@ fn sections_are_ordered_and_complete() {
     let counts: Vec<usize> = SECTIONS.iter().map(|d| d.rows.len()).collect();
     assert_eq!(
         counts,
-        vec![15, 5, 2, 9, 7],
-        "外观15 + 操作习惯5 + 音乐媒体2 + 通知9 + 系统7（v0.19.0 外观 +主题图标）"
+        vec![15, 5, 2, 9, 9],
+        "外观15 + 操作习惯5 + 音乐媒体2 + 通知9 + 系统9（v0.27.0 +更新状态/检查更新）"
     );
     let total: usize = counts.iter().sum();
-    assert_eq!(total, 38, "5 分区共 38 行（v0.19.0：37 + 主题图标 1 行）");
+    assert_eq!(total, 40, "5 分区共 40 行（v0.27.0：38 + 更新状态/检查更新 2 行）");
     // 外观 = 材质 / 尺寸 / 位置 / 文字 / 显示 / 界面（v0.11.0 新增「界面」组）。
     let app_groups: Vec<&str> = def_by_id("appearance").groups.iter().map(|g| zh(g.title)).collect();
     assert_eq!(app_groups, vec!["材质参数", "尺寸", "位置", "文字", "显示", "界面"]);
@@ -1897,8 +1929,11 @@ fn per_section_row_order_is_stable() {
     );
     assert_eq!(
         labels[4],
-        vec!["语言", "开机自启", "版本", "日志文件", "导出日志", "导出设置", "导入设置"],
-        "系统 7 行（v0.9.2 +语言；语言在「通用」组第一行）"
+        vec![
+            "语言", "开机自启", "版本", "日志文件", "导出日志", "导出设置", "导入设置",
+            "更新状态", "检查更新"
+        ],
+        "系统 9 行（v0.27.0 +更新状态/检查更新；语言在「通用」组第一行）"
     );
 }
 
@@ -1925,8 +1960,10 @@ fn row_attribution_old_to_new() {
       let new_v0190 = ["主题图标（深色/浅色）"];
     // v0.13.0 新增「本地推送」3 行（通知 → 本地推送组：开关 / 地址 / 发送测试通知）。
     let new_v0130 = ["启用本地推送", "推送地址", "发送测试通知"];
+    // v0.27.0 新增应用内更新 2 行（系统 → 关于组：状态 / 检查更新）。
+    let new_v0270 = ["更新状态", "检查更新"];
 
-    let expected: [(&str, &str); 38] = [
+    let expected: [(&str, &str); 40] = [
         ("appearance", "圆角（随高·>63仅展开）"),
         ("appearance", "带宽（随高）"),
         ("appearance", "色散"),
@@ -1965,6 +2002,8 @@ fn row_attribution_old_to_new() {
         ("system", "导出日志"),
         ("system", "导出设置"),
         ("system", "导入设置"),
+        ("system", "更新状态"),
+        ("system", "检查更新"),
     ];
 
     let actual: Vec<(&str, &str)> = SECTIONS
@@ -1987,6 +2026,7 @@ fn row_attribution_old_to_new() {
           .chain(new_v0111.iter().copied())
           .chain(new_v0190.iter().copied())
           .chain(new_v0130.iter().copied())
+          .chain(new_v0270.iter().copied())
         .collect();
     let mut new_all: Vec<&str> = actual.iter().map(|(_, l)| *l).collect();
     old_all.sort_unstable();
@@ -2036,6 +2076,8 @@ fn row_params_follow_their_rows() {
         None, // 导出日志（Action 行）
         None, // 导出设置（Action 行）
         None, // 导入设置（Action 行）
+        None, // 更新状态（Info 行）
+        None, // 检查更新（Action 行）
     ];
     let actual: Vec<Option<Param>> = SECTIONS
         .iter()
@@ -2470,7 +2512,7 @@ fn every_row_has_description() {
             assert!(!zh.contains('\n') && !en.contains('\n'), "描述不能换行: {}", label(row));
         }
     }
-    assert_eq!(total, 38, "5 分区共 38 行，每行都要有描述（v0.19.0 +主题图标 1 行）");
+    assert_eq!(total, 40, "5 分区共 40 行，每行都要有描述（v0.27.0 +更新状态/检查更新 2 行）");
 }
 
 #[test]
@@ -2609,6 +2651,7 @@ fn ui_theme_row_contract_and_roundtrip() {
                                 | "export-settings"
                                 | "import-settings"
                                 | "push-test"
+                                | "update-now"
                         ),
                         "未知动作 key={:?}（label={}）",
                         opts[2],
@@ -2635,7 +2678,7 @@ fn action_rows_contract() {
     assert_eq!(row.options.action_key(), Some("reset-pos"));
 
     // v0.8.2「导出日志」：系统分区（v0.9.2 起 7 行，导出日志 index 4）
-    assert_eq!(SECTIONS[4].rows.len(), 7, "系统 = 语言 + 开机自启 + 版本 + 日志文件 + 导出日志 + 导出设置 + 导入设置");
+    assert_eq!(SECTIONS[4].rows.len(), 9, "系统 = 语言 + 开机自启 + 版本 + 日志文件 + 导出日志 + 导出设置 + 导入设置 + 更新状态 + 检查更新");
     let export = &SECTIONS[4].rows[4];
     assert_eq!(label(export), "导出日志");
     assert_eq!(label_in(export, Lang::En), "Export logs");

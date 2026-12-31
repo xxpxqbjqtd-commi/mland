@@ -5298,7 +5298,7 @@ fn emit_change(u: &mut Ui, section_id: &'static str, row_index: usize, value: i3
 pub(crate) fn action_is_immediate(key: &str) -> bool {
     matches!(
         key,
-        "export-logs" | "export-settings" | "import-settings" | "push-test"
+        "export-logs" | "export-settings" | "import-settings" | "push-test" | "update-now"
     ) || key.starts_with("plugin:")
 }
 

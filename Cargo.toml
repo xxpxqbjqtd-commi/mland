@@ -1,6 +1,6 @@
 [package]
 name = "mland"
-version = "0.26.22"
+version = "0.27.0"
 edition = "2021"
 description = "MLand — a native Windows Dynamic Island built with Rust, D3D11 and DirectComposition"
 license = "GPL-3.0-only"
@@ -11,7 +11,9 @@ name = "mland"
 path = "src/main.rs"
 
 [dependencies]
+ed25519-dalek = { version = "2.2", default-features = false, features = ["std"] }
 flate2 = "1.1.11"
+serde_json = "1"
 windows-core = "0.61"
 sha2 = "0.10"
 zip = { version = "7.4", default-features = false, features = ["deflate-flate2"] }

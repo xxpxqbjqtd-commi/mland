@@ -125,6 +125,8 @@ pub const K_ROW_LOG_FILE: &str = "row.log.file";
 pub const K_ROW_EXPORT_LOGS: &str = "row.export.logs";
 pub const K_ROW_EXPORT_SETTINGS: &str = "row.export.settings";
 pub const K_ROW_IMPORT_SETTINGS: &str = "row.import.settings";
+pub const K_ROW_UPDATE_STATUS: &str = "row.update.status";
+pub const K_ROW_UPDATE_NOW: &str = "row.update.now";
 pub const K_ROW_LANGUAGE: &str = "row.language";
   /// v0.11.0：设置窗界面主题（跟随系统 / 浅色 / 深色）。
   pub const K_ROW_UI_THEME: &str = "row.ui.theme";
@@ -165,6 +167,8 @@ pub const K_DESC_LOG_FILE: &str = "desc.log.file";
 pub const K_DESC_EXPORT_LOGS: &str = "desc.export.logs";
 pub const K_DESC_EXPORT_SETTINGS: &str = "desc.export.settings";
 pub const K_DESC_IMPORT_SETTINGS: &str = "desc.import.settings";
+pub const K_DESC_UPDATE_STATUS: &str = "desc.update.status";
+pub const K_DESC_UPDATE_NOW: &str = "desc.update.now";
 pub const K_DESC_LANGUAGE: &str = "desc.language";
   /// v0.11.0：界面主题行描述。
   pub const K_DESC_UI_THEME: &str = "desc.ui.theme";
@@ -520,6 +524,10 @@ K_TOAST_CLIP_FAILED,
     K_PUSH_TEST_BODY,
     K_MB_PUSH_TEST_FAIL_TITLE,
     K_MB_PUSH_TEST_FAIL,
+    K_ROW_UPDATE_STATUS,
+    K_ROW_UPDATE_NOW,
+    K_DESC_UPDATE_STATUS,
+    K_DESC_UPDATE_NOW,
     K_UNKNOWN,
 ];
 
@@ -749,6 +757,10 @@ Entry { key: K_TOAST_CLIP_FAILED, zh: "复制失败", en: "Copy failed" },
     Entry { key: K_PUSH_TEST_BODY, zh: "本地推送已接通：这条消息来自设置窗的「发送测试通知」。", en: "Local push works: this message was sent from Settings → Send test notification." },
     Entry { key: K_MB_PUSH_TEST_FAIL_TITLE, zh: "MLand — 本地推送", en: "MLand - Local push" },
     Entry { key: K_MB_PUSH_TEST_FAIL, zh: "发送测试通知失败：\n{}\n\n请确认「本地推送」已开启，且 MLand 正在运行。", en: "Failed to send test notification:\n{}\n\nMake sure Local push is enabled and MLand is running." },
+    Entry { key: K_ROW_UPDATE_STATUS, zh: "更新状态", en: "Update status" },
+    Entry { key: K_ROW_UPDATE_NOW, zh: "检查更新", en: "Check for updates" },
+    Entry { key: K_DESC_UPDATE_STATUS, zh: "检查并安装新版本", en: "Check for a new version" },
+    Entry { key: K_DESC_UPDATE_NOW, zh: "下载、校验并安装新版本", en: "Download, verify and install" },
     Entry { key: K_UNKNOWN, zh: "未知", en: "Unknown" },
 ];
 
@@ -857,6 +869,12 @@ pub static ACTION_PUSH_TEST: OptionSet = OptionSet {
     en: &["Test push", "Please wait…", "push-test"],
 };
 
+/// 动作行「检查更新」（v0.27.0 应用内更新；单击动作）。
+pub static ACTION_UPDATE_NOW: OptionSet = OptionSet {
+    zh: &["检查", "请稍候…", "update-now"],
+    en: &["Check", "Please wait…", "update-now"],
+};
+
 /// 全部选项组（单测遍历用）。
 #[cfg(test)]
 pub static ALL_OPTION_SETS: &[&OptionSet] = &[
@@ -872,6 +890,7 @@ pub static ALL_OPTION_SETS: &[&OptionSet] = &[
     &ACTION_EXPORT_SETTINGS,
     &ACTION_IMPORT_SETTINGS,
     &ACTION_PUSH_TEST,
+    &ACTION_UPDATE_NOW,
 ];
 
 /// 当前语言（启动 / 设置热切换时由 `main.rs` 写入）。
