@@ -1,0 +1,48 @@
+#include <winver.h>
+
+// 图标：资源管理器/任务栏里显示的 exe 图标（默认 = 深色底板玻璃环；v0.19.0 起两套图标都内嵌）
+1 ICON "app.ico"
+// v0.19.0：浅色底板玻璃环（app-light.ico；主题图标=浅色时托盘用 ID 2；深色用 ID 1 app.ico）。
+2 ICON "app-light.ico"
+
+// 版本信息：文件属性 → 详细信息里能看到的内容
+// @FILEVERSION@ / @VERSION@ 由 build.rs 从 CARGO_PKG_VERSION 生成后替换（避免版本号写死过期）
+1 VERSIONINFO
+FILEVERSION     @FILEVERSION@
+PRODUCTVERSION  @FILEVERSION@
+FILEFLAGSMASK   0x3fL
+FILEFLAGS       0x0L
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404B0"   // 简体中文, Unicode
+        BEGIN
+            VALUE "CompanyName",      "MLand"
+            VALUE "FileDescription",  "MLand 灵动岛"
+            VALUE "FileVersion",      "@VERSION@"
+            VALUE "InternalName",     "mland"
+            VALUE "LegalCopyright",   "Copyright (C) 2026 MLand"
+            VALUE "OriginalFilename", "mland.exe"
+            VALUE "ProductName",      "MLand"
+            VALUE "ProductVersion",   "@VERSION@"
+        END
+        BLOCK "040904B0"   // 英文（美国）, Unicode
+        BEGIN
+            VALUE "CompanyName",      "MLand"
+            VALUE "FileDescription",  "MLand Dynamic Island"
+            VALUE "FileVersion",      "@VERSION@"
+            VALUE "InternalName",     "mland"
+            VALUE "LegalCopyright",   "Copyright (C) 2026 MLand"
+            VALUE "OriginalFilename", "mland.exe"
+            VALUE "ProductName",      "MLand"
+            VALUE "ProductVersion",   "@VERSION@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x804, 1200
+    END
+END

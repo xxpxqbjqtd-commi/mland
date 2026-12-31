@@ -1,0 +1,15 @@
+{
+  "id": "com.example.template",
+  "name": "插件模板",
+  "version": "1.0.0",
+  "description": "复制本目录改 id 后开始写你自己的插件；slot=true=独立功能区 tab；enhances=clipboard=并入剪贴板页（增强插件，二选一）",
+  "author": "你",
+  "entry": "plugin.ps1",
+  "runtime": "powershell",
+  "permissions": ["notify"],
+  "slot": false,
+  "commands": [
+    { "id": "ping", "name": "Ping", "desc": "发送一条示例通知（修改 plugin.ps1 实现你自己的功能）" }
+  ],
+  "intervalSecs": 0
+}

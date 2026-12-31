@@ -1,0 +1,26 @@
+{
+  "id": "rich-demo",
+  "name": "富组件演示",
+  "version": "1.0.0",
+  "description": "原生功能区插件示例：按钮 / 输入框 / 图表 / 链接 + 旧式文本行；view 持久化演示",
+  "author": "MLand",
+  "entry": "plugin.ps1",
+  "runtime": "powershell",
+  "permissions": [
+    "notify"
+  ],
+  "slot": true,
+  "commands": [
+    {
+      "id": "refresh",
+      "name": "刷新图表",
+      "desc": "让图表数据 +1 并刷新原生页"
+    },
+    {
+      "id": "apply",
+      "name": "保存备注",
+      "desc": "读取输入框 values.note 并显示在状态行"
+    }
+  ],
+  "intervalSecs": 0
+}

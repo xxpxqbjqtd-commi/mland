@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QrcInfos>
+<QrcHeadInfo SaveTime="0" Version="100"/>
+<LyricInfo LyricCount="1">
+<Lyric_1 LyricType="1" LyricContent="[ti:测试曲目]
+[0,3230]测(0,500)试(500,500)曲(1000,500)目(1500,500) (2000,500)Line(2500,500)
+[3230,3000]第(3230,400)二(3630,400)行 (4030,400)ABC(4430,400)"/>
+</LyricInfo>
+</QrcInfos>

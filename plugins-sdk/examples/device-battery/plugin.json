@@ -1,0 +1,28 @@
+{
+  "id": "device-battery",
+  "name": "外设电量",
+  "version": "1.5.0",
+  "description": "查看已连接外部设备的电量：Logitech 2.4G LIGHTSPEED/Unifying/Bolt 与 USB（HID++）、蓝牙 BLE 标准电量服务；2 列圆角设备卡片（连接方式 + 大号电量数显 + 设备种类图 + 设备名 + 横向电量槽）；鼠标/键盘/耳机/手机种类图（从 Windows 读取设备类型）；电池图标；低电量提醒；电量槽颜色状态（绿=充电中、黄≤20%、红≤5%、白=一般）",
+  "author": "MLand",
+  "entry": "plugin.ps1",
+  "runtime": "powershell",
+  "permissions": [
+    "notify"
+  ],
+  "slot": true,
+  "slotIcon": "icon.png",
+  "slotGlyph": "battery",
+  "commands": [
+    {
+      "id": "refresh",
+      "name": "刷新电量",
+      "desc": "立即重新扫描已连接的 2.4G / USB / 蓝牙设备并读取电量"
+    },
+    {
+      "id": "clear-low",
+      "name": "重置低电量提醒",
+      "desc": "清除已提醒记录；设备再次低电量时会重新通知"
+    }
+  ],
+  "intervalSecs": 30
+}

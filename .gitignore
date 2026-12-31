@@ -1,0 +1,30 @@
+# Rust / build outputs
+/target/
+/target-*/
+/build-tmp/
+/dist/
+
+# Local verification and editor caches
+__pycache__/
+*.pyc
+*.log
+*.dmp
+*.pdb
+*.o
+*.obj
+.vs/
+.vscode/
+.idea/
+
+# Local runtime data / secrets (never commit)
+.env
+*.env
+*.pem
+*.pfx
+*.cer
+*.key
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

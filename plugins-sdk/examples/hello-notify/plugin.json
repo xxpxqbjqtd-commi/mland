@@ -1,0 +1,15 @@
+{
+  "id": "hello-notify",
+  "name": "Hello 插件",
+  "version": "1.0.0",
+  "description": "会打招呼的示例插件：启动时问好；命令可发普通/静默通知",
+  "author": "MLand",
+  "entry": "plugin.ps1",
+  "runtime": "powershell",
+  "permissions": ["notify"],
+  "commands": [
+    { "id": "greet", "name": "打个招呼", "desc": "发送一条来自插件的问候通知" },
+    { "id": "quiet", "name": "静默通知", "desc": "silent=true：只进消息列表，不自动弹出" }
+  ],
+  "intervalSecs": 0
+}

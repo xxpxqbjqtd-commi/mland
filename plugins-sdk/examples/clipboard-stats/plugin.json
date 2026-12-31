@@ -1,0 +1,18 @@
+{
+  "id": "clipboard-stats",
+  "name": "剪贴板统计",
+  "version": "1.3.0",
+  "description": "剪贴板增强插件示例：并入剪贴板页显示文本统计（不占独立功能区 tab）；点统计行刷新",
+  "author": "MLand",
+  "entry": "plugin.ps1",
+  "runtime": "powershell",
+  "enhances": "clipboard",
+  "commands": [
+    {
+      "id": "stats",
+      "name": "重新统计剪贴板",
+      "desc": "读取当前剪贴板文本，刷新剪贴板页内的统计"
+    }
+  ],
+  "intervalSecs": 0
+}
